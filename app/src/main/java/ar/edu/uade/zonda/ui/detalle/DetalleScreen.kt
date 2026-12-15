@@ -73,6 +73,7 @@ import ar.edu.uade.zonda.ui.components.BotonTonal
 import ar.edu.uade.zonda.ui.components.EstadoError
 import ar.edu.uade.zonda.ui.components.EstadoVacio
 import ar.edu.uade.zonda.ui.components.Etiqueta
+import ar.edu.uade.zonda.ui.components.EtiquetaTipoDeAtaque
 import ar.edu.uade.zonda.ui.components.FilaDato
 import ar.edu.uade.zonda.ui.components.HojaInferior
 import ar.edu.uade.zonda.ui.components.IndicadorEnvio
@@ -523,6 +524,8 @@ private fun Encabezado(alerta: Alerta, estado: EstadoRevision, enCola: Boolean, 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // El tipo que le asignó la plataforma ("Fuerza bruta"), destacado debajo del servicio y la hora.
+        EtiquetaTipoDeAtaque(alerta, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
