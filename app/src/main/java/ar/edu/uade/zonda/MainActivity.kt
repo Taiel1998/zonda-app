@@ -1,5 +1,6 @@
 package ar.edu.uade.zonda
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -14,14 +15,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.edu.uade.zonda.domain.model.Tema
 import ar.edu.uade.zonda.ui.navigation.ZondaNavHost
 import ar.edu.uade.zonda.ui.theme.ZondaTheme
+import ar.edu.uade.zonda.ui.theme.conZoom
 
 /**
  * Única Activity de la app. Toda la navegación entre pantallas la resuelve Navigation Compose
- * dentro de [ZondaNavHost]; la Activity solo arma el tema y el contenido. El tema sale de Ajustes →
+ * dentro de [ZondaNavHost]; la Activity solo arma el tema, el zoom y el contenido. El tema sale de Ajustes →
  * Apariencia → Tema (decisión 43): de fábrica sigue al teléfono, y lo elegido manda sobre el teléfono. Es
  * una FragmentActivity porque el diálogo de la huella de Android la necesita (decisión 51).
  */
 class MainActivity : FragmentActivity() {
+
+    /** Toda la app se dibuja con el zoom de [conZoom]: pantallas, hojas inferiores y diálogos. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.createConfigurationContext(newBase.resources.configuration.conZoom()))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
