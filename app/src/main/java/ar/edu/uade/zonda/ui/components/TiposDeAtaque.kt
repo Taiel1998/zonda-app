@@ -8,11 +8,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.GppMaybe
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import ar.edu.uade.zonda.R
+import ar.edu.uade.zonda.domain.model.Alerta
 import ar.edu.uade.zonda.domain.model.Severidad
 import ar.edu.uade.zonda.domain.model.SeveridadPorTipo
 import ar.edu.uade.zonda.domain.model.TipoAtaque
@@ -54,6 +61,35 @@ fun TituloDeBloque(texto: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.semantics { heading() },
     )
+}
+
+/**
+ * El tipo de una alerta con su nombre corto ("Fuerza bruta"). Una alerta que la IA no vio y marcaron las
+ * reglas y los umbrales cuenta en los dos tipos: "Servicio no autorizado · Volumen inusual".
+ */
+@Composable
+fun nombreDelTipo(alerta: Alerta): String =
+    TipoAtaque.EN_PANTALLA.filter { it in alerta.tiposDeAtaque }.map { stringResource(it.nombreCorto()) }.joinToString(" · ")
+
+/**
+ * "Tipo de ataque  Fuerza bruta": la etiqueta del encabezado del detalle, debajo del servicio y la hora.
+ * Gris cálido con esquinas de 8, el rótulo Regular 13 gris y el nombre SemiBold 14. TalkBack lo lee junto.
+ */
+@Composable
+fun EtiquetaTipoDeAtaque(alerta: Alerta, modifier: Modifier = Modifier) {
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(8.dp), modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(Icons.Outlined.GppMaybe, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+            Text(text = stringResource(R.string.detalle_tipo_de_ataque), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = nombreDelTipo(alerta), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
 }
 
 /** El punto de 8 con el color de la severidad que eligió la red para un tipo; TalkBack lee "Severidad alta". */

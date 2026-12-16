@@ -130,6 +130,26 @@ class DetalleContenidoTest {
     }
 
     @Test
+    fun `el encabezado dice el tipo de ataque debajo del servicio y la hora`() {
+        dibujar(contenido(Fixtures.alerta("a-1")))
+
+        compose.onNodeWithText("Tipo de ataque", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Fuerza bruta", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `una alerta que la IA no vio dice los dos tipos en el encabezado`() {
+        val sinLaIa = Fixtures.alerta(
+            "a-1",
+            tipoAtaque = ar.edu.uade.zonda.domain.model.TipoAtaque.SERVICIO_NO_AUTORIZADO,
+            metodos = setOf(MetodoDeteccion.REGLAS, MetodoDeteccion.UMBRALES),
+        )
+        dibujar(contenido(sinLaIa))
+
+        compose.onNodeWithText("Servicio no autorizado · Volumen inusual", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `cada metodo dice con palabras cuanto se paso, sin el umbral ni los numeros con ceros`() {
         // IA: 0,0412 / 0,0031 = 13 veces; umbrales: 65 conexiones contra 2 = 33 veces; reglas: servicio autorizado.
         dibujar(contenido(Fixtures.alerta("a-1", metodos = setOf(MetodoDeteccion.IA, MetodoDeteccion.UMBRALES))))

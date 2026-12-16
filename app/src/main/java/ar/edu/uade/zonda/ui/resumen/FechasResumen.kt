@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -249,6 +251,7 @@ fun mesesQueTocan(guardados: Tramo): List<YearMonth> =
  * "Desde" o "Hasta" (Figma 463-2027): el borde gris con esquinas de 12, la etiqueta Regular 11 gris y
  * debajo el día Medium 15 ("jue 24/09") con la hora en su recuadro gris SemiBold 13, que abre el reloj.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CampoDeFecha(etiqueta: String, momento: LocalDateTime, alTocarHora: () -> Unit, modifier: Modifier = Modifier) {
     val forma = RoundedCornerShape(12.dp)
@@ -259,7 +262,13 @@ private fun CampoDeFecha(etiqueta: String, momento: LocalDateTime, alTocarHora: 
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(text = etiqueta, style = estiloRotuloChicoResumen, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Si el día y la hora no entran en un renglón (teléfono angosto, zoom o letra grande), la hora baja
+        // entera debajo del día: antes se cortaba y quedaba "00:0".
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = Formato.diaDeLaSemanaCorto(momento.toLocalDate()) + " " + Formato.diaYMes(momento.toLocalDate()),
                 style = MaterialTheme.typography.titleSmall,

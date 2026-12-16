@@ -100,4 +100,20 @@ class TarjetaAlertaTest {
         compose.onNodeWithContentDescription("Responsable: Vos", useUnmergedTree = true).assertExists()
         listOf("pc-09 → srv-web", "IA", "Umbrales", "Vos").forEach { compose.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed() }
     }
+
+    @Test
+    fun `el tipo de ataque va antes del servicio, en el mismo renglon, y el responsable queda a la derecha`() {
+        val alerta = Fixtures.alerta(metodos = setOf(MetodoDeteccion.UMBRALES, MetodoDeteccion.IA))
+            .copy(asignacion = Asignacion("d-2", "Laura", "d-1", "Taiel", Fixtures.AHORA))
+        dibujar(alerta)
+        val tipo = limites("Fuerza bruta")
+        val servicio = limites("SSH · 22")
+        val responsable = limites("Laura")
+
+        assertEquals(1, renglones("Fuerza bruta"))
+        assertTrue("el tipo va antes del servicio", tipo.right <= servicio.left)
+        assertTrue("en el mismo renglón", abs(tipo.center.y - servicio.center.y) < 2f)
+        assertTrue("el responsable, a la derecha de los métodos", limites("Umbrales").right <= responsable.left)
+        assertTrue("y pegado al borde derecho de la tarjeta", responsable.right > limites(Formato.horaYDia(alerta.inicio, utc)).right - 40f)
+    }
 }

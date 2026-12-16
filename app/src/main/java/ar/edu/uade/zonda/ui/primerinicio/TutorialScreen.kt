@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ar.edu.uade.zonda.R
 import ar.edu.uade.zonda.domain.model.EstadoEnvio
@@ -269,10 +270,20 @@ private fun IlustracionSinSenal() {
                 }
                 Text(text = stringResource(R.string.tutorial_ruta), style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Como la tarjeta de verdad: el tipo de ataque antes del servicio, y es el que se corta si no entra.
+                    Text(
+                        text = stringResource(R.string.tipo_corto_fuerza_bruta),
+                        style = MaterialTheme.typography.opcion,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                     Text(
                         text = Formato.servicioYPuerto("ssh", 22),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                     EtiquetaMetodo(MetodoDeteccion.IA)
                     EtiquetaMetodo(MetodoDeteccion.UMBRALES)

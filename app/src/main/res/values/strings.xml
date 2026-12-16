@@ -228,6 +228,7 @@
     <!-- Detalle -->
     <string name="detalle_titulo">Alerta</string>
     <string name="detalle_detectada_por">detectada por %1$s</string>
+    <string name="detalle_tipo_de_ataque">Tipo de ataque</string>
     <string name="detalle_cargando">Descargando el detalle…</string>
     <string name="detalle_no_disponible_titulo">No se pudo cargar la alerta</string>
     <string name="detalle_datos_del_flujo">Datos del flujo</string>

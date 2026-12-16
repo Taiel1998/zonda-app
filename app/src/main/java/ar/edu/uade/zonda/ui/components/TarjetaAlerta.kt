@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +26,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import ar.edu.uade.zonda.R
@@ -39,6 +39,7 @@ import ar.edu.uade.zonda.ui.etiqueta
 import ar.edu.uade.zonda.ui.nombreEnFrase
 import ar.edu.uade.zonda.ui.theme.Tonos
 import ar.edu.uade.zonda.ui.theme.nota
+import ar.edu.uade.zonda.ui.theme.opcion
 import ar.edu.uade.zonda.ui.theme.rotulo
 import ar.edu.uade.zonda.ui.theme.zonda
 import java.time.ZoneId
@@ -75,26 +76,43 @@ fun TarjetaAlerta(
                 modifier = Modifier.semantics { contentDescription = ruta },
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = Formato.servicioYPuerto(alerta.servicio, alerta.puerto),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                val metodos = alerta.metodos.sorted()
-                if (metodos.isNotEmpty()) {
-                    // TalkBack dice "detectada por IA y umbrales", como el detalle, y no las etiquetas sueltas.
-                    val detectadaPor = stringResource(R.string.detalle_detectada_por, Formato.enumerar(metodos.map { stringResource(it.nombreEnFrase()) }))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.semantics { contentDescription = detectadaPor },
-                    ) {
-                        metodos.forEach { metodo -> EtiquetaMetodo(metodo) }
+                // El tipo, el servicio y los métodos ocupan lo que deja libre el responsable. Si no entra todo,
+                // el que se corta con "…" es el tipo: el servicio, los métodos y el responsable quedan enteros.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    // "Fuerza bruta", en Medium 13 y con el color del texto: se lee antes que el servicio, que va en gris.
+                    Text(
+                        text = nombreDelTipo(alerta),
+                        style = MaterialTheme.typography.opcion,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Text(
+                        text = Formato.servicioYPuerto(alerta.servicio, alerta.puerto),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    val metodos = alerta.metodos.sorted()
+                    if (metodos.isNotEmpty()) {
+                        // TalkBack dice "detectada por IA y umbrales", como el detalle, y no las etiquetas sueltas.
+                        val detectadaPor = stringResource(R.string.detalle_detectada_por, Formato.enumerar(metodos.map { stringResource(it.nombreEnFrase()) }))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.semantics { contentDescription = detectadaPor },
+                        ) {
+                            metodos.forEach { metodo -> EtiquetaMetodo(metodo) }
+                        }
                     }
                 }
                 val responsable = alerta.asignacion?.takeIf { it.responsableId != null }
                 if (responsable != null) {
-                    Spacer(modifier = Modifier.weight(1f))
                     ChipResponsable(if (contexto.esMia(alerta)) stringResource(R.string.tarjeta_vos) else responsable.responsable.orEmpty())
                 }
             }
